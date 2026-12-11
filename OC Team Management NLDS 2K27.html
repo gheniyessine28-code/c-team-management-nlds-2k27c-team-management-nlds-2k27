@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OC Team Managemenr NLDS 2K27</title>
+<style>
+:root{--navy:#21164d;--purple:#7443a8;--pink:#dc68c7;--lav:#f2eafa;--ink:#29233a;--muted:#756d82;--bg:#f7f4fb;--white:#fff;--green:#299b70;--orange:#df9843}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font:15px/1.45 Inter,Segoe UI,Arial,sans-serif;color:var(--ink)}
+header{background:linear-gradient(115deg,#21164d,#703a91 65%,#d34f9c);color:white;padding:28px clamp(18px,4vw,48px) 32px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}.eyebrow{font-size:12px;letter-spacing:2px;text-transform:uppercase;opacity:.8;font-weight:700}
+h1{margin:6px 0;font-size:clamp(25px,4vw,36px)}header p{margin:5px 0 0;opacity:.85}
+.actions{display:flex;gap:8px;flex-wrap:wrap}button{border:0;border-radius:9px;padding:10px 14px;font-weight:700;cursor:pointer}
+.primary{background:white;color:#5c3285}.secondary{background:#ffffff20;color:white;border:1px solid #ffffff70}
+main{max-width:1250px;margin:-16px auto 40px;padding:0 20px}
+.note{font-size:12px;color:#6c5c7a;background:#fff;border:1px solid #eadff2;border-radius:10px;padding:10px 14px;margin:0 0 16px}
+.cards{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+.card,.panel{background:white;border:1px solid #eee7f4;border-radius:15px;box-shadow:0 5px 18px #33204b0b}
+.metric{padding:17px 18px}.metric .label{color:var(--muted);font-size:13px;font-weight:600}.metric .value{font-size:30px;font-weight:800;margin:4px 0;color:var(--navy)}.metric small{color:var(--muted)}
+.grid{display:grid;grid-template-columns:1.15fr .85fr;gap:14px;margin-top:14px}
+.panel{padding:18px}.panel h2{font-size:17px;margin:0 0 4px}.sub{color:var(--muted);font-size:12px;margin-bottom:14px}
+.chart{width:100%;height:230px;display:block}
+.team{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.team div{background:var(--lav);padding:12px;border-radius:10px}.team b{display:block;font-size:21px;color:var(--purple)}.team span{font-size:12px;color:var(--muted)}
+.toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:18px 0 10px}
+.toolbar h2{margin:0;font-size:19px}.toolbar input,.toolbar select{border:1px solid #e3d9eb;background:#fff;border-radius:8px;padding:9px 11px;color:var(--ink)}
+.tablewrap{overflow:auto;border:1px solid #eee7f4;border-radius:12px;background:white}
+table{border-collapse:collapse;width:100%;min-width:900px;font-size:13px}th,td{padding:11px 12px;text-align:left;border-bottom:1px solid #f0ebf4}th{background:#f7f1fb;color:#59476b;font-size:11px;text-transform:uppercase;letter-spacing:.5px;position:sticky;top:0}
+td input,td select{width:100%;min-width:65px;padding:7px;border:1px solid #e8e0ed;border-radius:7px;background:white;color:var(--ink)}
+td .name{min-width:115px}tr:last-child td{border-bottom:0}.role{font-weight:700;color:#5c3285}.pill{display:inline-block;border-radius:99px;padding:4px 8px;background:#f0e8f7;color:#68418c;font-size:11px;font-weight:700}
+.footer{font-size:12px;color:var(--muted);margin:12px 2px}
+@media(max-width:800px){.cards{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}}
+@media(max-width:440px){.cards{grid-template-columns:1fr 1fr}.metric .value{font-size:24px}.panel{padding:13px}}
+</style>
+</head>
+<body>
+<header><div class="top"><div><h1>OC Team Managemenr NLDS 2K27</h1><p>Performance, attendance & team follow-up</p></div>
+<div class="actions"><button class="secondary" onclick="resetData()">Reset demo data</button><button class="primary" onclick="downloadCSV()">Export CSV ↓</button></div></div></header>
+<main>
+<div class="note"><b>Demo dashboard:</b> the names and figures below are sample values to demonstrate the tracker. Edit any cell in the table; the KPIs and charts update automatically. Replace the sample names and values with your OC's real data.</div>
+<section class="cards">
+<div class="card metric"><div class="label">OC members / positions</div><div class="value" id="members">12</div><small>OCP · OCVPs · OCMs</small></div>
+<div class="card metric"><div class="label">Average attendance</div><div class="value" id="attendance">—</div><small>Average across all members</small></div>
+<div class="card metric"><div class="label">Average performance</div><div class="value" id="performance">—</div><small>Score out of 100</small></div>
+<div class="card metric"><div class="label">Tasks completed</div><div class="value" id="tasks">—</div><small>Completed / assigned</small></div>
+<div class="card metric"><div class="label">Total OC points</div><div class="value" id="totalPoints">—</div><small>Points entered manually</small></div>
+</section>
+<section class="grid">
+<div class="panel"><h2>Performance by department</h2><div class="sub">Average performance score · out of 100</div><svg id="performanceChart" class="chart" viewBox="0 0 600 230" role="img" aria-label="Performance by department chart"></svg></div>
+<div class="panel"><h2>Attendance overview</h2><div class="sub">Average attendance percentage by department</div><svg id="attendanceChart" class="chart" viewBox="0 0 460 230" role="img" aria-label="Attendance by department chart"></svg></div>
+</section>
+<section class="panel" style="margin-top:14px"><h2>OC Members Points Ranking</h2><div class="sub">Member points · enter and update points manually in the tracker below</div><svg id="pointsChart" class="chart" viewBox="0 0 900 260" role="img" aria-label="OC member points ranking chart"></svg></section>
+<section class="panel" style="margin-top:14px"><h2>Team structure</h2><div class="sub">Positions reflected from the OC structure image</div><div class="team">
+<div><b id="ocpCount">1</b><span>OCP</span></div><div><b id="ocvpCount">5</b><span>OCVP positions</span></div><div><b id="ocmCount">6</b><span>OCM positions (2× MKT, ER, Log)</span></div>
+</div></section>
+<div class="toolbar"><h2>Member tracker</h2><div style="display:flex;gap:8px;flex-wrap:wrap"><input id="search" placeholder="Search member / role…" oninput="renderTable()"><select id="deptFilter" onchange="renderTable()"><option value="All">All departments</option><option>OCP</option><option>OCVP</option><option>MKT</option><option>ER</option><option>Log</option></select></div></div>
+<div class="tablewrap"><table><thead><tr><th>Role</th><th>Member name</th><th>Points</th><th>Attendance %</th><th>Performance /100</th><th>Tasks done</th><th>Tasks assigned</th><th>Follow-up / notes</th></tr></thead><tbody id="rows"></tbody></table></div>
+<div class="footer">Suggested routine: update attendance after each meeting, update task progress weekly, and review low scores with the relevant OC member. Attendance and performance are separate indicators.</div>
+</main>
+<script>
+const initial=[
+{role:"OCP",dept:"OCP",name:"Member 01",points:95,att:95,perf:92,done:9,total:10,note:"On track"},
+{role:"OCVP F",dept:"OCVP",name:"Member 02",points:88,att:90,perf:88,done:8,total:10,note:"On track"},
+{role:"OCVP ES",dept:"OCVP",name:"Member 03",points:82,att:85,perf:82,done:7,total:9,note:"Follow up on pending tasks"},
+{role:"OCVP MKT",dept:"OCVP",name:"Member 04",points:90,att:95,perf:90,done:9,total:10,note:"On track"},
+{role:"OCVP ER",dept:"OCVP",name:"Member 05",points:78,att:80,perf:78,done:6,total:9,note:"Check partner follow-ups"},
+{role:"OCVP Log",dept:"OCVP",name:"Member 06",points:86,att:90,perf:86,done:8,total:9,note:"On track"},
+{role:"OCM MKT 1",dept:"MKT",name:"Member 07",points:80,att:85,perf:80,done:7,total:9,note:"Needs weekly check-in"},
+{role:"OCM MKT 2",dept:"MKT",name:"Member 08",points:84,att:90,perf:84,done:8,total:10,note:"On track"},
+{role:"OCM ER 1",dept:"ER",name:"Member 09",points:76,att:80,perf:76,done:6,total:9,note:"Follow up"},
+{role:"OCM ER 2",dept:"ER",name:"Member 10",points:82,att:85,perf:82,done:7,total:9,note:"On track"},
+{role:"OCM Log 1",dept:"Log",name:"Member 11",points:91,att:95,perf:91,done:9,total:10,note:"On track"},
+{role:"OCM Log 2",dept:"Log",name:"Member 12",points:87,att:90,perf:87,done:8,total:9,note:"On track"}
+];
+let data=JSON.parse(JSON.stringify(initial));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function avg(arr,key){return arr.length?arr.reduce((s,x)=>s+Number(x[key]||0),0)/arr.length:0}
+function grouped(key){return ["OCP","OCVP","MKT","ER","Log"].map(d=>({name:d,val:avg(data.filter(x=>x.dept===d),key)}))}
+function chart(id,groups,max,color){let svg=document.getElementById(id),w=id==="performanceChart"?600:460,h=230,left= id==="performanceChart"?65:58,right=15,top=10,bottom=38,plotH=h-top-bottom,plotW=w-left-right;let s="";
+[0,25,50,75,100].forEach(v=>{let y=top+plotH-(v/max)*plotH;s+=`<line x1="${left}" y1="${y}" x2="${w-right}" y2="${y}" stroke="#eee8f2"/><text x="${left-10}" y="${y+4}" text-anchor="end" font-size="11" fill="#857b8d">${v}</text>`});
+let slot=plotW/groups.length,bw=Math.min(48,slot*.52);
+groups.forEach((g,i)=>{let bh=Math.max(0,g.val/max*plotH),x=left+i*slot+(slot-bw)/2,y=top+plotH-bh;s+=`<rect x="${x}" y="${y}" width="${bw}" height="${bh}" rx="6" fill="${color}" opacity=".88"/><text x="${x+bw/2}" y="${Math.max(12,y-7)}" text-anchor="middle" font-size="11" font-weight="700" fill="#49345c">${g.val.toFixed(0)}%</text><text x="${x+bw/2}" y="${h-12}" text-anchor="middle" font-size="12" fill="#6f6578">${g.name}</text>`});
+svg.innerHTML=s}
+function update(){document.getElementById("members").textContent=data.length;document.getElementById("attendance").textContent=avg(data,"att").toFixed(1)+"%";document.getElementById("performance").textContent=avg(data,"perf").toFixed(1)+"/100";let done=data.reduce((s,x)=>s+Number(x.done||0),0),total=data.reduce((s,x)=>s+Number(x.total||0),0);document.getElementById("tasks").textContent=done+" / "+total;document.getElementById("ocpCount").textContent=data.filter(x=>x.dept==="OCP").length;document.getElementById("ocvpCount").textContent=data.filter(x=>x.dept==="OCVP").length;document.getElementById("ocmCount").textContent=data.filter(x=>["MKT","ER","Log"].includes(x.dept)).length;chart("performanceChart",grouped("perf"),100,"#9b62c5");chart("attendanceChart",grouped("att"),100,"#dc68ad");
+document.getElementById("totalPoints").textContent=data.reduce((s,x)=>s+Number(x.points||0),0);
+let ranked=[...data].sort((a,b)=>Number(b.points||0)-Number(a.points||0));
+let svg=document.getElementById("pointsChart"),w=900,h=260,left=145,right=35,top=12,bottom=18;
+let max=Math.max(10,...ranked.map(x=>Number(x.points||0))),barH=Math.min(15,(h-top-bottom)/Math.max(1,ranked.length)-4),gap=(h-top-bottom)/Math.max(1,ranked.length);
+let s="";
+ranked.forEach((m,i)=>{let y=top+i*gap, val=Number(m.points||0), bw=(w-left-right)*val/max;
+s+=`<text x="${left-10}" y="${y+barH+1}" text-anchor="end" font-size="11" fill="#6f6578">${esc(m.name)}</text><rect x="${left}" y="${y}" width="${bw}" height="${barH}" rx="5" fill="#dc68ad"/><text x="${left+bw+7}" y="${y+barH+1}" font-size="11" font-weight="700" fill="#49345c">${val}</text>`});
+svg.setAttribute("viewBox",`0 0 ${w} ${Math.max(h,top+ranked.length*gap+bottom)}`);svg.innerHTML=s;
+}
+function renderTable(){let q=document.getElementById("search").value.toLowerCase(),f=document.getElementById("deptFilter").value;let rows=data.map((x,i)=>({...x,i})).filter(x=>(f==="All"||x.dept===f)&&(`${x.name} ${x.role}`.toLowerCase().includes(q)));document.getElementById("rows").innerHTML=rows.map(x=>`<tr>
+<td><span class="role">${esc(x.role)}</span></td><td><input class="name" value="${esc(x.name)}" onchange="edit(${x.i},'name',this.value)"></td>
+<td><input type="number" min="0" value="${x.points||0}" onchange="edit(${x.i},'points',this.value)"></td>
+<td><input type="number" min="0" max="100" value="${x.att}" onchange="edit(${x.i},'att',this.value)"></td>
+<td><input type="number" min="0" max="100" value="${x.perf}" onchange="edit(${x.i},'perf',this.value)"></td>
+<td><input type="number" min="0" value="${x.done}" onchange="edit(${x.i},'done',this.value)"></td>
+<td><input type="number" min="0" value="${x.total}" onchange="edit(${x.i},'total',this.value)"></td>
+<td><input value="${esc(x.note)}" onchange="edit(${x.i},'note',this.value)"></td></tr>`).join("")}
+function edit(i,k,v){data[i][k]=["att","perf","done","total"].includes(k)?Number(v):v;update()}
+function resetData(){data=JSON.parse(JSON.stringify(initial));renderTable();update()}
+function downloadCSV(){let cols=["role","name","points","att","perf","done","total","note"];let csv=[cols.join(","),...data.map(r=>cols.map(k=>'"'+String(r[k]).replace(/"/g,'""')+'"').join(","))].join("\n");let a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="oc-team-tracker.csv";a.click();URL.revokeObjectURL(a.href)}
+renderTable();update();
+</script>
+</body></html>
